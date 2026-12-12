@@ -1351,6 +1351,11 @@ changes (where available).
   processing, and in downscaled exports. Sharp mask edges showed a thin
   outline there.
 
+- Fixed retouch's wavelet scales and residual being far too blurry on
+  the CPU when the darkroom is zoomed out without high quality
+  processing, and in downscaled exports, so they no longer differ from
+  the OpenCL output.
+
 ## Lua
 
 ### API Version
