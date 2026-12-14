@@ -1362,6 +1362,9 @@ changes (where available).
 
 - Ensure image group_id points to an existing image.
 
+- Fixed the export module's preset label disappearing after starting an
+  export.
+
 ## Lua
 
 ### API Version
