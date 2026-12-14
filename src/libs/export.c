@@ -45,7 +45,7 @@
 
 #include <glib.h>
 
-DT_MODULE(9)
+DT_MODULE(10)
 
 typedef enum dt_export_batch_cols_t
 {
@@ -2286,6 +2286,33 @@ void *legacy_params(dt_lib_module_t *self,
            old_params_size - sizeof(int32_t) * 9);
     *new_size = new_params_size;
     *new_version = 9;
+    return new_params;
+  }
+  else if(old_version == 9)
+  {
+    // resolve the pq_peak_nits == 0 written by the v8 migration: get_params()
+    // stores the actual peak whenever the export may be PQ, so a preset
+    // holding 0 there never matched and its label was not shown
+
+    // format of v10: same as v9
+
+    if(old_params_size < sizeof(int32_t) * 10) return NULL;
+
+    void *new_params = malloc(old_params_size);
+    memcpy(new_params, old_params, old_params_size);
+
+    int32_t icctype, pq_peak_nits;
+    memcpy(&icctype, (const uint8_t *)old_params + sizeof(int32_t) * 6, sizeof(int32_t));
+    memcpy(&pq_peak_nits, (const uint8_t *)old_params + sizeof(int32_t) * 9, sizeof(int32_t));
+
+    if(pq_peak_nits == 0 && _export_may_be_pq(icctype))
+    {
+      pq_peak_nits = dt_conf_get_int(CONFIG_PREFIX "pq_peak_nits");
+      memcpy((uint8_t *)new_params + sizeof(int32_t) * 9, &pq_peak_nits, sizeof(int32_t));
+    }
+
+    *new_size = old_params_size;
+    *new_version = 10;
     return new_params;
   }
 
