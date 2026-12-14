@@ -258,73 +258,6 @@ static void _export_enable_callback(gpointer instance, dt_lib_module_t *self)
   dt_lib_gui_queue_update(self);
 }
 
-gboolean _is_int(double value)
-{
-  return (value == (int)value);
-}
-
-static void _scale_optim()
-{
-  double num = 1.0, denum = 1.0;
-  dt_imageio_resizing_factor_get_and_parsing(&num, &denum);
-  gchar *scale_str = dt_conf_get_string(CONFIG_PREFIX "resizing_factor");
-  gchar _str[6] = "";
-
-  gchar *pdiv = strchr(scale_str, '/');
-
-  gchar scale_buf[64] = "";
-  if(pdiv == NULL)
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-  }
-  else if(pdiv-scale_str == 0)
-  {
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, "1/", sizeof(scale_buf));
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  else
-  {
-    if(_is_int(num) && num > 0.0)
-    {
-      sprintf(_str, "%d", (int) num);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, scale_str, sizeof(scale_buf));
-    }
-    g_strlcat(scale_buf, "/", sizeof(scale_buf));
-    if(_is_int(denum) && denum > 0.0)
-    {
-      sprintf(_str, "%d", (int) denum);
-      g_strlcat(scale_buf, _str, sizeof(scale_buf));
-    }
-    else
-    {
-      g_strlcat(scale_buf, pdiv+1, sizeof(scale_buf));
-    }
-  }
-  dt_conf_set_string(CONFIG_PREFIX "resizing_factor", scale_buf);
-
-  free(scale_str);
-}
-
 static void _export_with_current_settings(dt_lib_module_t *self)
 {
   dt_lib_export_t *d = self->data;
@@ -433,10 +366,6 @@ static void _export_with_current_settings(dt_lib_module_t *self)
                     d->metadata_export);
 
   g_free(icc_filename);
-
-  _scale_optim();
-  gtk_entry_set_text(GTK_ENTRY(d->scale),
-                     dt_conf_get_string_const(CONFIG_PREFIX "resizing_factor"));
 }
 
 static void _export_with_preset(const gchar *preset_name, dt_lib_module_t *self)
